@@ -1,0 +1,12 @@
+const assert=require("assert");const{isSolanaAddress,quote,solanaPayUrl,receiptText}=require("../core.js");
+let n=0;const t=(name,fn)=>{fn();n++;console.log("ok -",name);};
+t("address validation",()=>{assert(isSolanaAddress("EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"));assert(!isSolanaAddress("0x123"));assert(!isSolanaAddress(""));});
+t("deep pool small buy looks reasonable",()=>{const q=quote({usdAmount:50,priceUsd:2,liquidityUsd:5000000,volume24hUsd:900000,poolAgeHours:5000,buys24h:100,sells24h:90});assert(q.ok);assert.strictEqual(q.tokensAtSpot,25);assert(q.impactPct<0.01);assert.strictEqual(q.verdict,"Looks reasonable");});
+t("thin pool big buy blocked",()=>{const q=quote({usdAmount:1000,priceUsd:0.001,liquidityUsd:4000,volume24hUsd:500,poolAgeHours:3,buys24h:10,sells24h:40});assert.strictEqual(q.verdict,"Do not swap yet");assert(q.impactPct>30);assert(q.tokensAfterImpact<q.tokensAtSpot);});
+t("unknown liquidity warns, no fake impact",()=>{const q=quote({usdAmount:10,priceUsd:1,liquidityUsd:null});assert.strictEqual(q.impactPct,null);assert.strictEqual(q.verdict,"Proceed with caution");});
+t("invalid inputs rejected",()=>{assert(!quote({usdAmount:0,priceUsd:1}).ok);assert(!quote({usdAmount:10,priceUsd:0}).ok);assert(!quote({}).ok);});
+t("solana pay url",()=>{const u=solanaPayUrl({recipient:"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",amount:12.5,splToken:"DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",label:"SwapReceipt"});assert(u.startsWith("solana:EPjF"));assert(u.includes("amount=12.5"));assert(u.includes("spl-token=DezX"));assert.throws(()=>solanaPayUrl({recipient:"bad"}));});
+t("receipt text",()=>{const q=quote({usdAmount:50,priceUsd:2,liquidityUsd:5000000});const s=receiptText({symbol:"BONK",mint:"DezX",usdAmount:50,q,source:"CoinGecko API"});assert(s.includes("Verdict:"));assert(s.includes("CoinGecko"));});
+t("sell pressure warns",()=>{const q=quote({usdAmount:50,priceUsd:1,liquidityUsd:5000000,volume24hUsd:900000,poolAgeHours:5000,buys24h:10,sells24h:90});assert(q.flags.some(f=>/sell/i.test(f.text)));});
+t("huge amount impact bounded",()=>{const q=quote({usdAmount:1e9,priceUsd:1,liquidityUsd:100000});assert(q.impactPct<100&&q.tokensAfterImpact>0);});
+console.log(`\n${n}/${n} tests passed`);
