@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'unsafe-inline'; connect-src https://pro-api.coingecko.com https://api.dexscreener.com; img-src data:; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SwapReceipt — know the real cost before you swap</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b1020;color:#e8ecf8}
+main{max-width:720px;margin:0 auto;padding:32px 18px 60px}h1{font-size:2.2rem;margin:.2em 0}.sub{color:#aab4d4;line-height:1.5}
+.card{background:#141b33;border:1px solid #26305a;border-radius:16px;padding:20px;margin-top:20px}
+label{display:block;font-size:.85rem;color:#aab4d4;margin:14px 0 6px}
+input{width:100%;padding:13px;border-radius:10px;border:1px solid #33407a;background:#0d1330;color:#fff;font-size:1rem}
+button{background:#7c5cff;color:#fff;border:0;border-radius:10px;padding:13px 20px;font-size:1rem;cursor:pointer}
+button:disabled{opacity:.5}.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.chip{background:#1c2650;font-size:.85rem;padding:8px 12px}
+.verdict{font-size:1.5rem;font-weight:800;padding:14px;border-radius:12px;text-align:center;margin-bottom:16px}
+.good{color:#3ddc97}.warn{color:#ffb454}.bad{color:#ff6b81}
+.verdict.good{background:#0d2b1f}.verdict.warn{background:#2e2108}.verdict.bad{background:#33101a}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid div{background:#0d1330;border-radius:10px;padding:12px}
+.grid span{display:block;font-size:.78rem;color:#8b96bd}.grid strong{font-size:1.05rem;word-break:break-all}
+.note{color:#8b96bd;font-size:.85rem;line-height:1.5}ul{line-height:1.6}a{color:#9db4ff;word-break:break-all}
+footer{color:#66719a;font-size:.8rem;margin-top:28px;line-height:1.6}
+@media(max-width:520px){.grid{grid-template-columns:1fr}h1{font-size:1.7rem}}
+</style></head><body><main>
+<h1>🧾 SwapReceipt</h1>
+<p class="sub">The headline price is not the price you pay. Paste a Solana token, enter how many dollars you plan to swap, and get a plain-language receipt: how many tokens you would really get after price impact, whether the pool is deep enough, and a clear verdict <strong>before</strong> you sign anything.</p>
+<div class="card">
+<label for="mint">Solana token mint address</label>
+<input id="mint" placeholder="e.g. DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263" autocomplete="off" spellcheck="false">
+<label for="usd">Amount you plan to swap (USD)</label>
+<input id="usd" type="number" min="1" step="any" value="50">
+<div class="row"><button id="check">Check the real cost</button>
+<button class="chip" data-mint="EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v">Try USDC</button>
+<button class="chip" data-mint="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263">Try BONK</button></div>
+<div id="out" aria-live="polite"></div>
+</div>
+<footer>Read-only. No wallet connection, no sign-up, nothing stored. Market data by CoinGecko API when a key is configured (see README), otherwise DexScreener, always labelled. Estimates only, not financial advice.</footer>
+</main>
+<script src="config.js" onerror="void 0"></script>
+<script src="core.js"></script><script src="app.js"></script>
+</body></html>
